@@ -1,4 +1,4 @@
-# LearnHub – Plateforme de gestion des cours en ligne
+# LearnHub – Plateforme de suivi des apprenants
 
 ![CI](https://github.com/OuhammouBoutayna/learnhub-gestion-cours/actions/workflows/ci.yml/badge.svg)
 
