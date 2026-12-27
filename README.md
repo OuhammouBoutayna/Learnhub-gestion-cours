@@ -1,4 +1,5 @@
-# LearnHub – Gestion des cours et des inscriptions
+# LearnHub – Gestion des cours, des inscriptions et suivi des apprenants
+
 
 ![CI](https://github.com/OuhammouBoutayna/learnhub-gestion-cours/actions/workflows/ci.yml/badge.svg)
 
