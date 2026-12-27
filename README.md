@@ -86,17 +86,13 @@ docker compose down -v        # supprime aussi le volume (données perdues)
 
 ```bash
 minikube start --driver=docker --cpus=2 --memory=4096
-kubectl apply -f k8s/00-namespace.yaml
-kubectl -n learnhub create secret generic db-credentials \
-  --from-literal=POSTGRES_DB=learnhub \
-  --from-literal=POSTGRES_USER=appuser \
-  --from-literal=POSTGRES_PASSWORD='ChangerMoi_2026'
-kubectl apply -f k8s/
+kubectl apply -f kubernetes/namespace.yaml
+kubectl apply -f kubernetes/
 kubectl -n learnhub get pods --watch
 kubectl -n learnhub port-forward svc/web 8090:8080
 ```
 
-Application : http://localhost:8090. Le Secret est créé avec kubectl et n'est jamais versionné ; il est seulement encodé en base64, pas chiffré.
+Application : http://localhost:8090. L'image vient de GHCR (publiée à la release). Le Secret `kubernetes/secret.yaml` contient des identifiants de TP uniquement, encodés en base64 et non chiffrés. Détails : [kubernetes/README.md](kubernetes/README.md).
 
 ## Chaîne CI/CD (`.github/workflows/ci.yml`)
 
@@ -107,7 +103,7 @@ Application : http://localhost:8090. Le Secret est créé avec kubectl et n'est 
 ```
 learnhub/
 ├── .github/workflows/ci.yml
-├── k8s/ (00-namespace, 10-db, 20-web)
+├── kubernetes/ (manifestes Kubernetes)
 ├── src/main/java/com/learnhub/ (model, repository, dto, controller)
 ├── src/main/resources/ (application.properties, static/index.html, static/validation.js)
 ├── src/test/java/com/learnhub/ (tests JUnit, Cucumber, Selenium)
