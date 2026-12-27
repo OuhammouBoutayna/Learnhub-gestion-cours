@@ -1,0 +1,21 @@
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node (tests JavaScript)
+node_modules/
+
+# Secrets : ne jamais versionner
+.env
+
+# Divers
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+HELP.md
