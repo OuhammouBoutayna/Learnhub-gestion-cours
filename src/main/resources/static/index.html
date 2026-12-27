@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>LearnHub</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; max-width: 900px; }
+        h1 { color: navy; }
+        section { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+        input, button { padding: 8px; margin: 4px 4px 4px 0; }
+        #message { color: #b00020; }
+    </style>
+</head>
+<body>
+<h1>LearnHub</h1>
+<p>Plateforme de gestion des cours en ligne</p>
+
+<section>
+    <h2>Apprenants</h2>
+    <form id="formulaire">
+        <input id="nom" placeholder="Nom">
+        <input id="email" placeholder="Email">
+        <button type="submit" id="ajouter">Ajouter</button>
+    </form>
+    <p id="message"></p>
+    <ul id="liste"></ul>
+</section>
+
+<section>
+    <h2>Catalogue des cours</h2>
+    <input id="recherche" placeholder="Rechercher un cours par titre">
+    <ul id="cours"></ul>
+</section>
+
+<script src="validation.js"></script>
+<script>
+    async function chargerApprenants() {
+        const reponse = await fetch("/api/apprenants");
+        const apprenants = await reponse.json();
+        const liste = document.getElementById("liste");
+        liste.innerHTML = "";
+        for (const a of apprenants) {
+            const li = document.createElement("li");
+            li.className = "apprenant";
+            li.textContent = a.nom + " (" + a.email + ")";
+            liste.appendChild(li);
+        }
+    }
+
+    async function chargerCours() {
+        const titre = document.getElementById("recherche").value;
+        const reponse = await fetch("/api/cours?titre=" + encodeURIComponent(titre));
+        const cours = await reponse.json();
+        const liste = document.getElementById("cours");
+        liste.innerHTML = "";
+        for (const c of cours) {
+            const li = document.createElement("li");
+            li.className = "cours";
+            li.textContent = c.titre + " – " + c.categorie.nom;
+            liste.appendChild(li);
+        }
+    }
+
+    document.getElementById("formulaire").addEventListener("submit", async (evenement) => {
+        evenement.preventDefault();
+        const message = document.getElementById("message");
+        const nom = document.getElementById("nom").value;
+        const email = document.getElementById("email").value;
+        message.textContent = "";
+
+        const erreurLocale = verifierApprenant(nom, email);
+        if (erreurLocale) {
+            message.textContent = erreurLocale;
+            return;
+        }
+
+        const reponse = await fetch("/api/apprenants", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nom: nom, email: email })
+        });
+        if (reponse.ok) {
+            document.getElementById("formulaire").reset();
+            await chargerApprenants();
+        } else {
+            const erreur = await reponse.json();
+            message.textContent = erreur.message;
+        }
+    });
+
+    document.getElementById("recherche").addEventListener("input", chargerCours);
+
+    chargerApprenants();
+    chargerCours();
+</script>
+</body>
+</html>
